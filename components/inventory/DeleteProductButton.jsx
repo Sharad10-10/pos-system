@@ -1,14 +1,23 @@
 'use client'
 import React, { useState } from 'react'
+import { Trash2 } from 'lucide-react'
 import DeleteProductDialog from './DeleteProductDialog'
 
 const DeleteProductButton = () => {
-    const [openDialog, setOpenDialog] = useState(false)
+  const [openDialog, setOpenDialog] = useState(false)
+
   return (
-    <div>
-         <button onClick={()=>setOpenDialog(true)} className='text-white bg-[#E74C3C] px-4 py-2  max-w-44 rounded-lg cursor-pointer hover:scale-105 transition-all duration-500'>Delete a product</button>
-        {openDialog && <DeleteProductDialog setOpenDialog={setOpenDialog}/>}
-    </div>
+    <>
+      <button
+        type="button"
+        onClick={() => setOpenDialog(true)}
+        className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-red-200 bg-white px-4 py-2 text-sm font-medium text-red-600 transition-colors hover:bg-red-50"
+      >
+        <Trash2 className="h-4 w-4" />
+        <span>Delete product</span>
+      </button>
+      {openDialog && <DeleteProductDialog setOpenDialog={setOpenDialog} />}
+    </>
   )
 }
 

@@ -1,12 +1,8 @@
-import Login from '@/components/Login'
+import Login from '@/components/auth/Login'
 import React from 'react'
 
 const Home = () => {
-  return (
-    <div className='bg-[#34495E]'>
-     <Login />
-    </div>
-  )
+  return <Login />
 }
 
 export default Home

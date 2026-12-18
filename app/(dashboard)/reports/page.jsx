@@ -1,48 +1,36 @@
-
-import ReportsTable from '@/components/reports/ReportsTable'
-import SearchBar from '@/components/SearchBar'
 import React from 'react'
+import ReportsTable from '@/components/reports/ReportsTable'
+import SearchBar from '@/components/ui/SearchBar'
 
-const Reports = async({searchParams}) => {
-  
+const fetchCustomerData = async (q) => {
+  try {
+    const baseUrl = process.env.BASE_URL || process.env.NEXT_PUBLIC_BASE_URL
+    const endpoint = q
+      ? `${baseUrl}/api/customerdata/${encodeURIComponent(q)}`
+      : `${baseUrl}/api/customerdata`
+    const response = await fetch(endpoint, { cache: 'no-store' })
+    if (!response.ok) return { customerData: [] }
+    return await response.json()
+  } catch (error) {
+    console.log(error)
+    return { customerData: [] }
+  }
+}
+
+const Reports = async ({ searchParams }) => {
   const params = await searchParams
   const q = params?.q || ''
-
-  const fetchCustomerData = async()=> {
-    
-try {
-      
-    const response = await fetch(`${process.env.BASE_URL}/api/customerdata/${q}`,
-          {
-            cache: 'no-store'
-          }
-        )
-      const data = await response.json()
-      return data
-
-} catch (error) {
-  console.log(error);
-}
-       
-}
-  
-
-  const customerDataResult = await fetchCustomerData()
-
+  const customerDataResult = await fetchCustomerData(q)
 
   return (
-   
-         <div className='pt-30 pl-55  pr-5 w-370'>
-        <div className='w-full'>
-
+    <div className="mx-auto w-full max-w-7xl">
+      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+        <div className="border-b border-slate-200 px-5 py-4 sm:px-6">
           <SearchBar />
-
-            <ReportsTable customerDataResult={customerDataResult} />
-          
-               
-       
+        </div>
+        <ReportsTable customerDataResult={customerDataResult} />
+      </section>
     </div>
-   </div>
   )
 }
 

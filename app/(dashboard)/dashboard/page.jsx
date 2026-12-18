@@ -1,94 +1,150 @@
 import React from 'react'
+import { DollarSign, Package, Clock } from 'lucide-react'
 
-const Dashboard = async() => { 
+export const dynamic = 'force-dynamic'
 
-  const fetchCustomerData = async()=> {
-        try {
-          const response = await fetch(`${process.env.BASE_URL}/api/customerdata`, {
-            cache: 'no-store'
-          })
-          const data = await response.json()
-          return data
-
-        } catch (error) {
-        console.log(error); 
+const fetchCustomerData = async () => {
+  try {
+    const baseUrl = process.env.BASE_URL || process.env.NEXT_PUBLIC_BASE_URL
+    const response = await fetch(`${baseUrl}/api/customerdata`, {
+      cache: 'no-store',
+    })
+    if (!response.ok) return { customerData: [] }
+    return await response.json()
+  } catch (error) {
+    console.log(error)
+    return { customerData: [] }
   }
-  }
+}
 
-   const customerDataResult = await fetchCustomerData();
+const Dashboard = async () => {
+  const result = await fetchCustomerData()
+  const orders = result?.customerData || []
+
+  const totalSales = orders.reduce(
+    (sum, order) => sum + Number(order?.totalPrice || 0),
+    0
+  )
+  const pendingOrders = orders.filter(
+    (order) => order?.orderStatus !== 'Ready'
+  ).length
 
   return (
-      <div className='pl-60 pt-30'>
-        <div className='inline-flex items-center gap-20 pl-6'>
-          <div className='w-100 h-44 bg-white rounded-lg shadow-xl'>
-            <div className='flex items-center justify-between px-8 pt-8'>
-              <h1 className='text-xl font-semibold text-black/60'>Today's Sales</h1>
-              <span className='h-9 w-9 rounded-full bg-green-200 pt-1'>
-                <span className='pl-1.5'>💵</span>
-              </span>
-
-            </div>
-            <p className='px-8 py-10 text-3xl font-bold'>${customerDataResult?.customerData?.reduce((total, order)=> {
-              return (
-                  total + (Number(order?.totalPrice)))
-            }, 0).toFixed(2)}</p>
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
+          <div className="flex items-center justify-between gap-4">
+            <p className="text-sm font-medium text-slate-500">
+              Today&apos;s Sales
+            </p>
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+              <DollarSign className="h-5 w-5" />
+            </span>
           </div>
-
-          <div className='w-100 h-44 bg-white rounded-lg shadow-xl'>
-            <div className='flex items-center justify-between px-8 pt-8'>
-              <h1 className='text-xl font-semibold text-black/60'>Total Orders</h1>
-              <span className='h-9 w-9 rounded-full bg-green-200 pt-1'>
-                <span className='pl-1.5 text-lg'>📦</span>
-              </span>
-              
-            </div>
-            <p className='px-8 py-10 text-3xl font-bold'>{customerDataResult?.customerData?.length || 0}
-           </p>
-          </div>
+          <p className="mt-4 text-3xl font-bold tracking-tight text-slate-900">
+            ${totalSales.toFixed(2)}
+          </p>
         </div>
 
-        <div className='w-300 mt-10 ml-6 shadow-2xl p-8 rounded-lg mb-4'>
-          <div>
-            <h1 className='text-xl font-bold'>Recent Orders</h1>
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
+          <div className="flex items-center justify-between gap-4">
+            <p className="text-sm font-medium text-slate-500">Total Orders</p>
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-sky-100 text-sky-600">
+              <Package className="h-5 w-5" />
+            </span>
           </div>
-         
-          <div className='mt-5'>
-            <table className='w-full border-separate border-spacing-y-4'>
-              <thead className='text-lg font-semibold'>
-                <tr>
-                  <td>Order Id</td>
-                  <td>Customer</td>
-                  <td>Items</td>
-                  <td className='pl-8'>Total</td>
-                  <td>Status</td>
-                  <td>Time</td>
-                </tr>
+          <p className="mt-4 text-3xl font-bold tracking-tight text-slate-900">
+            {orders.length}
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs sm:col-span-2 sm:p-6 lg:col-span-1">
+          <div className="flex items-center justify-between gap-4">
+            <p className="text-sm font-medium text-slate-500">Pending Orders</p>
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-100 text-amber-600">
+              <Clock className="h-5 w-5" />
+            </span>
+          </div>
+          <p className="mt-4 text-3xl font-bold tracking-tight text-slate-900">
+            {pendingOrders}
+          </p>
+        </div>
+      </section>
+
+      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+        <div className="border-b border-slate-200 px-5 py-4 sm:px-6">
+          <h2 className="text-lg font-semibold text-slate-900">
+            Recent Orders
+          </h2>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[680px] border-collapse text-left text-sm">
+            <thead>
+              <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold tracking-wider text-slate-500 uppercase">
+                <th className="px-5 py-3.5 sm:px-6">Order ID</th>
+                <th className="px-4 py-3.5">Customer</th>
+                <th className="px-4 py-3.5">Items</th>
+                <th className="px-4 py-3.5 text-right">Total</th>
+                <th className="px-4 py-3.5">Status</th>
+                <th className="px-5 py-3.5 text-right sm:px-6">Time</th>
+              </tr>
             </thead>
-
-            <tbody>
-              {customerDataResult?.customerData?.map((customerData, index)=> {
-                return (
-                    <tr key={index}>
-                      <td>#{customerData?.id}</td>
-                      <td>{customerData?.customerName}</td>
-                      <td className='w-80'>{customerData?.order.join(', ')}</td>
-                      <td className='pl-8'>${customerData?.totalPrice}</td>
-                      <td>{customerData?.orderStatus}</td>
-                      <td>{new Date(customerData?.createdAt).toLocaleTimeString().slice(3)}</td>
-                    </tr>
-                )
-              })}
-              
+            <tbody className="divide-y divide-slate-100 text-slate-700">
+              {orders.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={6}
+                    className="px-6 py-10 text-center text-sm text-slate-500"
+                  >
+                    No orders yet.
+                  </td>
+                </tr>
+              ) : (
+                orders.map((order) => (
+                  <tr
+                    key={order?.id}
+                    className="transition-colors hover:bg-slate-50/70"
+                  >
+                    <td className="px-5 py-3.5 font-medium text-slate-900 sm:px-6">
+                      #{order?.id}
+                    </td>
+                    <td className="px-4 py-3.5">{order?.customerName}</td>
+                    <td className="max-w-xs px-4 py-3.5 text-slate-600">
+                      {Array.isArray(order?.order)
+                        ? order.order.join(', ')
+                        : order?.order}
+                    </td>
+                    <td className="px-4 py-3.5 text-right font-semibold text-slate-900">
+                      ${Number(order?.totalPrice || 0).toFixed(2)}
+                    </td>
+                    <td className="px-4 py-3.5">
+                      <span
+                        className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                          order?.orderStatus === 'Ready'
+                            ? 'bg-emerald-100 text-emerald-700'
+                            : 'bg-amber-100 text-amber-700'
+                        }`}
+                      >
+                        {order?.orderStatus || 'Not Ready'}
+                      </span>
+                    </td>
+                    <td className="px-5 py-3.5 text-right text-slate-500 sm:px-6">
+                      {order?.createdAt
+                        ? new Date(order.createdAt).toLocaleTimeString([], {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })
+                        : '-'}
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
-           
           </table>
-          </div>
-
         </div>
-
-
-      </div>
-    
+      </section>
+    </div>
   )
 }
 

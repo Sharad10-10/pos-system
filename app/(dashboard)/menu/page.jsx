@@ -1,50 +1,36 @@
-import MenuTabs from '@/components/MenuTabs'
 import React from 'react'
+import MenuTabs from '@/components/menu/MenuTabs'
 
-const MenuManagement = async() => {
+export const dynamic = 'force-dynamic'
 
+const fetchJson = async (path) => {
+  try {
+    const baseUrl = process.env.BASE_URL || process.env.NEXT_PUBLIC_BASE_URL
+    const response = await fetch(`${baseUrl}${path}`, {
+      cache: 'no-store',
+    })
+    if (!response.ok) return { data: [] }
+    return await response.json()
+  } catch (error) {
+    console.log(error)
+    return { data: [] }
+  }
+}
 
-    const fetchPizzaData = async()=>{
-        try {
-            const response = await fetch(`${process.env.BASE_URL}/api/pizza`, {
-                cache: 'no-store'
-            })
-            return response.json()
-        } catch (error) {
-            console.log(error);
-        }
-    }
-
-    const result = await fetchPizzaData()
-
-
-    const fetchSidesData = async()=> {
-       try {
-             const response = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/api/sides`)
-             return await response?.json()
-       } catch (error) {
-            console.log(error);
-       }
-    }
-
-    const sidesResult = await fetchSidesData()
-
-
-     const fetchDrinksData = async()=> {
-       try {
-             const response = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/api/drinks`)
-             return await response?.json()
-       } catch (error) {
-            console.log(error);
-       }
-    }
-
-    const drinksResult = await fetchDrinksData()
+const MenuManagement = async () => {
+  const [pizzaResult, sidesResult, drinksResult] = await Promise.all([
+    fetchJson('/api/pizza'),
+    fetchJson('/api/sides'),
+    fetchJson('/api/drinks'),
+  ])
 
   return (
-    <div className='pt-30 pl-60 w-378 pb-20'>
-        <MenuTabs result = {result?.data} sidesResult= {sidesResult} drinksResult={drinksResult}/>
-       
+    <div className="mx-auto w-full max-w-7xl">
+      <MenuTabs
+        result={pizzaResult?.data || []}
+        sidesResult={sidesResult}
+        drinksResult={drinksResult}
+      />
     </div>
   )
 }

@@ -1,47 +1,61 @@
 'use client'
+import React, { useState } from 'react'
 import DrinksSection from '@/components/sales/DrinksSection'
 import OrderSummary from '@/components/sales/OrderSummary'
 import PizzaSection from '@/components/sales/PizzaSection'
 import SidesSection from '@/components/sales/SidesSection'
 
-import React, { useState } from 'react'
+const CATEGORIES = ['Pizza', 'Sides', 'Drinks']
 
 const Sales = () => {
-
   const [orderItems, setOrderItems] = useState([])
   const [toggleMenu, setToggleMenu] = useState('Pizza')
-  const handleMenuClick = (e)=> {
-      setToggleMenu(e.target.innerText)
+
+  const addItemToOrder = (item) => {
+    setOrderItems((prev) => [
+      ...prev,
+      { ...item, id: item.id || crypto.randomUUID() },
+    ])
   }
 
-    const addItemToOrder = (item)=> {
-      setOrderItems(
-       [ ...orderItems,
-        
-       item]
-      )
-    }
- 
   return (
-   <div className='flex ml-48 mt-18 pt-4'>
-
-     <div className='pl-4 ml-2'>
-      <OrderSummary orderItems = {orderItems} setOrderItems= {setOrderItems}/>
-     </div>
-     
-     <div className='pl-6'>
-      <div className='flex items-center gap-3'>
-        <p className='text-2xl rounded-xl border-2 border-[#EA5E50] px-4 py-1 hover:bg-[#E74C3C] cursor-pointer' onClick={handleMenuClick}>Pizza</p>
-        <p className='text-2xl rounded-xl border-2 border-[#EA5E50] px-4 py-1 hover:bg-[#E74C3C] cursor-pointer' onClick={handleMenuClick}>Sides</p>
-        <p className='text-2xl rounded-xl border-2 border-[#EA5E50] px-4 py-1 hover:bg-[#E74C3C] cursor-pointer' onClick={handleMenuClick}>Drinks</p>
+    <div className="mx-auto grid w-full max-w-7xl grid-cols-1 items-start gap-6 lg:grid-cols-[340px_1fr] xl:grid-cols-[380px_1fr]">
+      <div className="lg:sticky lg:top-24">
+        <OrderSummary orderItems={orderItems} setOrderItems={setOrderItems} />
       </div>
 
-      <div className='pb-12'>
-       {toggleMenu == 'Pizza' ? <PizzaSection addItemToOrder = {addItemToOrder}/>: '' || toggleMenu == 'Sides' ? <SidesSection addItemToOrder = {addItemToOrder} /> : '' || toggleMenu == 'Drinks' ? <DrinksSection addItemToOrder = {addItemToOrder} /> : ''}
-      </div>
-     </div>
+      <div className="min-w-0">
+        <div className="mb-5 flex flex-wrap items-center gap-2">
+          {CATEGORIES.map((category) => {
+            const isActive = toggleMenu === category
+            return (
+              <button
+                key={category}
+                type="button"
+                onClick={() => setToggleMenu(category)}
+                className={`cursor-pointer rounded-lg border px-5 py-2 text-sm font-semibold transition-colors ${
+                  isActive
+                    ? 'border-[#E74C3C] bg-[#E74C3C] text-white shadow-xs'
+                    : 'border-slate-300 bg-white text-slate-700 hover:border-[#E74C3C] hover:text-[#E74C3C]'
+                }`}
+              >
+                {category}
+              </button>
+            )
+          })}
+        </div>
 
-   </div>
+        {toggleMenu === 'Pizza' && (
+          <PizzaSection addItemToOrder={addItemToOrder} />
+        )}
+        {toggleMenu === 'Sides' && (
+          <SidesSection addItemToOrder={addItemToOrder} />
+        )}
+        {toggleMenu === 'Drinks' && (
+          <DrinksSection addItemToOrder={addItemToOrder} />
+        )}
+      </div>
+    </div>
   )
 }
 

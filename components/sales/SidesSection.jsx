@@ -1,43 +1,128 @@
 'use client'
-import Image from 'next/image'
 import React, { useEffect, useState } from 'react'
+import Image from 'next/image'
 
-const SidesSection = ({addItemToOrder}) => {
+const isWings = (name) =>
+  name?.toLowerCase() === 'boneless wings' ||
+  name?.toLowerCase() === 'traditional wings'
 
-  const [sidesData, setSidesData] = useState([]) 
-  const fetchSidesData = async ()=>{
-    try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/api/sides`)
-        const data = await response?.json()
-        setSidesData(data)   
-    } catch (error) {
-        console.log(error);
+const SidesSection = ({ addItemToOrder }) => {
+  const [sidesData, setSidesData] = useState([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    const fetchSidesData = async () => {
+      try {
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_BASE_URL}/api/sides`
+        )
+        const json = await response.json()
+        setSidesData(json?.data || [])
+      } catch (error) {
+        console.log(error)
+      } finally {
+        setLoading(false)
+      }
     }
+
+    fetchSidesData()
+  }, [])
+
+  if (loading) {
+    return (
+      <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+        Loading sides...
+      </div>
+    )
   }
 
-  useEffect(()=>{
-    fetchSidesData()
-  },[])
-
-
-
+  if (sidesData.length === 0) {
+    return (
+      <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+        No sides available.
+      </div>
+    )
+  }
 
   return (
-    <div className='pt-8 flex gap-x-12 gap-y-4 flex-wrap h-screen'>
-         {sidesData?.data?.map((sidesData, index)=> {
-          return (
-               <div  key={index} className='max-w-50'>
-                    <div className='max-h-40 max-w-40 w-full rounded-lg overflow-hidden'><Image src='/hawaiin.jpg' width={300} height={300} alt='pepperoni'></Image></div>
-                    <h1 className='text-xl font-medium pt-1'>{sidesData?.sidesName}</h1>
-                    <div className='pt-4 flex flex-col gap-2'>
-                        {sidesData?.smallPrice ? <span onClick={()=> addItemToOrder({name: sidesData?.sidesName, price: sidesData?.smallPrice, size: sidesData?.sidesName == 'Boneless Wings' || sidesData?.sidesName == 'Traditional Wings' ? 'Small (pcs)' : 'Small' })} className='px-3 py-1 text-sm font-semibold border-2 border-[#EB675A] rounded-xl hover:bg-[#E74C3C] cursor-pointer hover:scale-105 transition-all duration-500'>Small{sidesData?.sidesName === 'Boneless wings' || sidesData?.sidesName === 'Traditional Wings' ? ' (8pcs)': ''}: {sidesData?.smallPrice}$</span> : ''}
-                        {sidesData?.regularPrice ? <span onClick={()=> addItemToOrder({name: sidesData?.sidesName, price: sidesData?.regularPrice, size: sidesData?.sidesName == 'Boneless Wings' || sidesData?.sidesName == 'Traditional Wings' ? 'Regular 14(pcs)' : 'Regular' })} className='px-3 py-1 text-sm font-semibold border-2 border-[#EB675A] rounded-xl hover:bg-[#E74C3C] cursor-pointer hover:scale-105 transition-all duration-500'>Regular{sidesData?.sidesName === 'Boneless wings' || sidesData?.sidesName === 'Traditional Wings' ? ' (14pcs)': ''}: {sidesData?.regularPrice}$</span>: ''}
-                      {sidesData?.largePrice ?  <span onClick={()=> addItemToOrder({name: sidesData?.sidesName, price: sidesData?.largePrice, size: sidesData?.sidesName == 'Boneless Wings' || sidesData?.sidesName == 'Traditional Wings' ? 'Large 22(pcs)' : 'Large' })} className='px-3 py-1 text-sm font-semibold border-2 border-[#EB675A] rounded-xl hover:bg-[#E74C3C] cursor-pointer hover:scale-105 transition-all duration-500'>Large{sidesData?.sidesName === 'Boneless wings' || sidesData?.sidesName === 'Traditional Wings' ? ' (22pcs)': ''}: {sidesData?.largePrice}$</span>: ''}
-                    </div>
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+      {sidesData.map((side) => {
+        const wings = isWings(side?.sidesName)
+        return (
+          <article
+            key={side?.id || side?.sidesName}
+            className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs transition-shadow hover:shadow-md"
+          >
+            <div className="relative aspect-[4/3] w-full overflow-hidden bg-slate-100">
+              <Image
+                src="/hawaiin.jpg"
+                fill
+                sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 25vw"
+                alt={side?.sidesName || 'Side'}
+                className="object-cover"
+              />
             </div>
-    
-          )
-         })}
+            <div className="flex flex-1 flex-col p-4">
+              <h3 className="mb-3 text-base font-semibold text-slate-900">
+                {side?.sidesName}
+              </h3>
+              <div className="mt-auto flex flex-col gap-2">
+                {side?.smallPrice && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      addItemToOrder({
+                        name: side?.sidesName,
+                        price: side?.smallPrice,
+                        size: wings ? 'Small (8pcs)' : 'Small',
+                        id: crypto.randomUUID(),
+                      })
+                    }
+                    className="flex cursor-pointer items-center justify-between rounded-lg border border-[#EB675A] px-3 py-1.5 text-sm font-medium text-slate-800 transition-colors hover:bg-[#E74C3C] hover:text-white"
+                  >
+                    <span>{wings ? 'Small (8pcs)' : 'Small'}</span>
+                    <span>${side?.smallPrice}</span>
+                  </button>
+                )}
+                {side?.regularPrice && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      addItemToOrder({
+                        name: side?.sidesName,
+                        price: side?.regularPrice,
+                        size: wings ? 'Regular (14pcs)' : 'Regular',
+                        id: crypto.randomUUID(),
+                      })
+                    }
+                    className="flex cursor-pointer items-center justify-between rounded-lg border border-[#EB675A] px-3 py-1.5 text-sm font-medium text-slate-800 transition-colors hover:bg-[#E74C3C] hover:text-white"
+                  >
+                    <span>{wings ? 'Regular (14pcs)' : 'Regular'}</span>
+                    <span>${side?.regularPrice}</span>
+                  </button>
+                )}
+                {side?.largePrice && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      addItemToOrder({
+                        name: side?.sidesName,
+                        price: side?.largePrice,
+                        size: wings ? 'Large (22pcs)' : 'Large',
+                        id: crypto.randomUUID(),
+                      })
+                    }
+                    className="flex cursor-pointer items-center justify-between rounded-lg border border-[#EB675A] px-3 py-1.5 text-sm font-medium text-slate-800 transition-colors hover:bg-[#E74C3C] hover:text-white"
+                  >
+                    <span>{wings ? 'Large (22pcs)' : 'Large'}</span>
+                    <span>${side?.largePrice}</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          </article>
+        )
+      })}
     </div>
   )
 }

@@ -1,16 +1,28 @@
 'use client'
 import React, { useState } from 'react'
+import { Plus } from 'lucide-react'
 import InventoryDialog from './InventoryDialog'
 
 const AddProductButton = () => {
-    const [openDialog, setOpenDialog] = useState(false)
-   
+  const [openDialog, setOpenDialog] = useState(false)
 
   return (
-    <div>
-          <button onClick={()=> setOpenDialog(true)} className='text-white bg-[#E74C3C] px-4 py-2  max-w-44 rounded-lg cursor-pointer hover:scale-105 transition-all duration-500'>Add new product</button>
-        {openDialog && <InventoryDialog setDialogOpen={setOpenDialog}  headingName={'Add a Product'}/>}
-    </div>
+    <>
+      <button
+        type="button"
+        onClick={() => setOpenDialog(true)}
+        className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#E74C3C] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#d44233]"
+      >
+        <Plus className="h-4 w-4" />
+        <span>Add product</span>
+      </button>
+      {openDialog && (
+        <InventoryDialog
+          setDialogOpen={setOpenDialog}
+          headingName="Add a Product"
+        />
+      )}
+    </>
   )
 }
 

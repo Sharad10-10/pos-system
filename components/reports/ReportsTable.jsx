@@ -1,59 +1,125 @@
 'use client'
 import React, { useState } from 'react'
-import SalesReportsDialog from '../overlay/SalesReportsDialog'
+import SalesReportsDialog from './SalesReportsDialog'
 
-const ReportsTable = ({customerDataResult}) => {
-   
+const ReportsTable = ({ customerDataResult }) => {
   const [displayDialog, setDisplayDialog] = useState(false)
-  const [selectedOrder, setSelectedOrder] = useState()
-  
-    const closeDialog = ()=> {
-        setDisplayDialog(false)
-    }
+  const [selectedOrder, setSelectedOrder] = useState(null)
+
+  const orders = customerDataResult?.customerData || []
+
+  const closeDialog = () => {
+    setDisplayDialog(false)
+    setSelectedOrder(null)
+  }
+
   return (
-        <div>
-            <div className='mt-4'>
-              <table className='border-separate border-spacing-y-10 w-full text-center'>
-                <thead className='text-lg font-semibold'>
-                  <tr>
-                    <td>Order Id</td>
-                    <td>Customer Name</td>
-                    <td>Order Items</td>
-                    <td className='pl-2'>Total</td>
-                    <td>Date and Time</td>
-                    <td>Status</td>
-                    <td>Payment</td>
-                    <td>Actions</td>
-                  </tr>
-                </thead>
+    <>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[820px] border-collapse text-left text-sm">
+          <thead>
+            <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold tracking-wider text-slate-500 uppercase">
+              <th className="px-5 py-3.5 sm:px-6">Order ID</th>
+              <th className="px-4 py-3.5">Customer</th>
+              <th className="px-4 py-3.5">Items</th>
+              <th className="px-4 py-3.5 text-right">Total</th>
+              <th className="px-4 py-3.5">Date &amp; Time</th>
+              <th className="px-4 py-3.5">Status</th>
+              <th className="px-4 py-3.5">Payment</th>
+              <th className="px-5 py-3.5 text-right sm:px-6">Action</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100 text-slate-700">
+            {orders.length === 0 ? (
+              <tr>
+                <td
+                  colSpan={8}
+                  className="px-6 py-10 text-center text-sm text-slate-500"
+                >
+                  No matching orders found.
+                </td>
+              </tr>
+            ) : (
+              orders.map((order) => (
+                <tr
+                  key={order?.id}
+                  className="transition-colors hover:bg-slate-50/70"
+                >
+                  <td className="px-5 py-3.5 font-medium text-slate-900 sm:px-6">
+                    #{order?.id}
+                  </td>
+                  <td className="px-4 py-3.5 font-medium text-slate-800">
+                    {order?.customerName}
+                  </td>
+                  <td className="max-w-xs px-4 py-3.5 text-slate-600">
+                    {Array.isArray(order?.order)
+                      ? order.order.join(', ')
+                      : order?.order}
+                  </td>
+                  <td className="px-4 py-3.5 text-right font-semibold text-slate-900">
+                    ${Number(order?.totalPrice || 0).toFixed(2)}
+                  </td>
+                  <td className="px-4 py-3.5 text-slate-500">
+                    {order?.createdAt
+                      ? new Date(order.createdAt).toLocaleString('en-CA', {
+                          month: 'numeric',
+                          day: 'numeric',
+                          hour: 'numeric',
+                          minute: '2-digit',
+                          hour12: true,
+                        })
+                      : '-'}
+                  </td>
+                  <td className="px-4 py-3.5">
+                    <span
+                      className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                        order?.orderStatus === 'Ready'
+                          ? 'bg-emerald-100 text-emerald-700'
+                          : 'bg-amber-100 text-amber-700'
+                      }`}
+                    >
+                      {order?.orderStatus || 'Not Ready'}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3.5">
+                    <span
+                      className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                        order?.paymentStatus === 'Paid'
+                          ? 'bg-emerald-100 text-emerald-700'
+                          : 'bg-red-100 text-red-700'
+                      }`}
+                    >
+                      {order?.paymentStatus || 'Not Paid'}
+                    </span>
+                  </td>
+                  <td className="px-5 py-3.5 text-right sm:px-6">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedOrder(order)
+                        setDisplayDialog(true)
+                      }}
+                      className="cursor-pointer rounded-lg bg-[#E74C3C] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#d44233]"
+                    >
+                      View
+                    </button>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
 
-               {customerDataResult?.customerData?.map((customerData, index)=> {
-                return (
-                   <tbody key={index} className='text-[17px]'>
-                      <tr>
-                        <td className='border-b-2 border-black/20 pb-2'>#{customerData?.id}</td>
-                        <td className='border-b-2 border-black/20 pb-2'>{customerData?.customerName}</td>
-                        <td className='w-70 border-b-2 border-black/20 pb-2'>{customerData?.order.join(', ')}</td>
-                        <td className='border-b-2 pl-2 border-black/20 pb-2'>{customerData?.totalPrice}$</td>
-                        <td className='border-b-2 border-black/20 pb-2'>{new Date(customerData?.createdAt).toLocaleString('en-CA', { month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit", hour12: true})}</td>
-                        <td className='border-b-2 border-black/20 pb-2'><p className={`${customerData?.orderStatus === 'Ready' ? 'text-green-400' : 'text-red-400'}`}>{customerData?.orderStatus}</p></td>
-                        <td className='border-b-2 border-black/20 pb-2'><p className={`${customerData?.paymentStatus === 'Paid' ? 'text-green-400' : 'text-red-400'}`}>{customerData?.paymentStatus}</p></td>
-                        <td className='border-b-2 border-black/20 pb-2'><button  onClick={() => {
-                          setSelectedOrder(customerData);   
-                          setDisplayDialog(true);           
-                        }}
-                          
-                          className='px-3 py-1 bg-[#E74C3C] cursor-pointer rounded-lg text-white hover:scale-105 transition-all duration-500'>View</button></td>
-                      </tr>
-                </tbody>
-                )
-               })}
-              </table>
-            </div>
-               <div><SalesReportsDialog closeDialog= {closeDialog} displayDialog= {displayDialog} selectedOrder={selectedOrder} /></div>
-          </div>
-       
-
+      {displayDialog && selectedOrder && (
+        <SalesReportsDialog
+          key={selectedOrder.id}
+          closeDialog={closeDialog}
+          displayDialog={displayDialog}
+          selectedOrder={selectedOrder}
+        />
+      )}
+    </>
   )
 }
 
